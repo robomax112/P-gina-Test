@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- La llave del panel NO se escribe en este archivo: se pide al abrir la página. Avisame indica que nunca debe quedar en una página pública.
+     Solo corre el código de esta página, el de Avisame y su lector de capturas.
+     Si editas el <script> de abajo, el navegador lo bloquea hasta actualizar el sha256 de esta regla. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ky6mt6kxsJV+10uvXbEDqdH8py6TiOytsA+5oWTPMN4=' https://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src blob: https://avisame-verificapago.pages.dev; connect-src https://avisame-verificapago.pages.dev wss://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/ blob: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://avisame-verificapago.pages.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Pagos verificados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0b'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23CCF33A' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Caveat:wght@600&display=swap">
+<style>
+:root{--negro:#0b0b0b;--lima:#CCF33A;--linea:rgba(255,255,255,.24);--tenue:#e2e2e2;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;position:relative;background:var(--negro);color:#fff;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color-scheme:dark}
+h1,h2,p,dl,dd{margin:0}
+.fondo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sol,.aro{position:absolute;border-radius:50%}
+.sol{width:430px;aspect-ratio:1;right:calc(max(0px,(100vw - 1320px)/2) - 60px);top:150px;background:var(--lima)}
+.aro{width:280px;height:280px;border:44px solid #fff;right:min(44vw,600px);top:500px}
+header,main,footer{position:relative;max-width:1320px;margin:0 auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:26px}
+.marca{font:800 38px/1 var(--cond)}
+.etiqueta{border:1px solid #fff;border-radius:99px;padding:3px 14px;font-size:14px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:32px 36px;align-items:start;padding-top:40px;padding-bottom:48px}
+.der{position:sticky;top:20px}
+footer{padding-bottom:28px;font-size:14px;color:var(--tenue)}
+footer span{background:rgba(11,11,11,.86);border-radius:8px;padding:4px 8px;margin-left:-8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+h1{font:800 clamp(46px,6.4vw,82px)/.95 var(--cond);text-transform:uppercase;max-width:9.5em;text-wrap:balance}
+.mano{font:600 32px/1.1 Caveat,cursive;color:var(--lima);margin:12px 0 28px}
+.vidrio{background:rgba(11,11,11,.66);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:22px}
+.estrecho{max-width:460px}
+#paso-estado h2{font:800 32px/1.05 var(--cond);margin-bottom:6px}
+#detalle{margin-bottom:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
+#paso-token label{font-weight:600}
+#token{display:block;width:100%;height:50px;margin:8px 0 12px;padding:0 14px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);border-radius:14px;font:15px ui-monospace,Consolas,monospace}
+input::placeholder{color:#bdbdbd;opacity:1}
+.boton{display:block;width:100%;min-height:48px;border:0;border-radius:99px;background:var(--lima);color:#111;font:600 20px/1 var(--cond);text-transform:uppercase}
+.boton:hover{background:#dcff4d}
+.boton:focus-visible{outline-color:#fff}
+.boton:disabled{opacity:.7;cursor:progress}
+.boton.borde{background:transparent;color:#fff;border:1.5px solid #fff}
+.boton.borde:hover{background:rgba(255,255,255,.14)}
+.boton+.boton{margin-top:10px}
+.nota{font-size:14px;color:var(--tenue);margin-top:12px}
+.error,.alerta{border-left:4px solid var(--lima);padding-left:10px;margin-bottom:12px}
+.alerta{background:#fff;color:#111;padding:12px 14px;margin-bottom:18px}
+#bienvenida+#registro:not([hidden]){margin-top:0}
+#bienvenida:not([hidden])+#registro{margin-top:56px}
+.resumen{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 40px;margin-bottom:22px}
+.resumen h2{font-size:18px;font-weight:600}
+#total{font:800 clamp(62px,8vw,104px)/.95 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+dl{display:flex;gap:30px}
+dt{font-size:14px;color:var(--tenue)}
+dd{font:600 40px/1 var(--cond);font-variant-numeric:tabular-nums}
+.controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.controles button,.controles select,.controles input[type=search],#mas,#salir,.estado{min-height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(11,11,11,.8);white-space:nowrap}
+.controles button:hover,#mas:hover,#salir:hover,.estado:hover{border-color:var(--lima)}
+.controles button:disabled{color:#a5a5a5;border-color:rgba(255,255,255,.25);cursor:default}
+.periodos{display:flex;flex-wrap:wrap;gap:4px}
+.controles .periodos [aria-pressed=true]{background:#fff;border-color:#fff;color:#111}
+.controles input[type=search]{flex:1 1 190px;min-width:0;max-width:300px}
+.check{display:flex;align-items:center;gap:8px;min-height:42px;white-space:nowrap;padding:0 14px 0 10px;border-radius:99px;background:rgba(11,11,11,.86)}
+.check input{width:18px;height:18px;accent-color:var(--lima)}
+.tabla{padding:4px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--linea)}
+thead th{border-top:0;font-weight:600;font-size:14px;color:var(--tenue)}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+td.num{font:600 26px/1 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+.de{font-weight:600;overflow-wrap:anywhere}
+.etq{font-size:13px;font-weight:400;color:var(--tenue);margin-left:8px;white-space:nowrap}
+.dia th{background:rgba(255,255,255,.1);font-size:14px}
+.atendido td{color:#cfcfcf}
+.est{width:1%}
+.estado{min-width:124px;background:transparent}
+.estado[aria-pressed=false]{background:var(--lima);border-color:var(--lima);color:#111}
+.estado[aria-pressed=false]:hover{background:#dcff4d}
+.nuevo td{animation:llega 6s ease-out}
+@keyframes llega{0%,40%{background:rgba(204,243,58,.3)}100%{background:transparent}}
+.vacio{padding:40px 20px;text-align:center;color:var(--tenue);border-top:1px solid var(--linea)}
+#mas{display:block;margin:14px auto}
+.salida{margin-top:16px}
+#salir{display:block;margin-left:auto;font-size:14px}
+#confirmar p{margin-bottom:16px}
+@media(max-width:960px){
+main{grid-template-columns:minmax(0,1fr);padding-top:30px}.der{position:static;max-width:460px;width:100%}
+.sol{width:min(430px,80vw);right:-40px;top:540px}.aro{top:auto;bottom:40px;right:auto;left:-90px}.estrecho{max-width:none}
+}
+@media(max-width:640px){
+header,main,footer{padding-left:16px;padding-right:16px}
+.controles input[type=search]{max-width:none;flex-basis:100%}
+table,tbody{display:block}thead{display:none}
+tbody tr:not(.dia){display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--linea);align-items:center}
+tbody tr:first-child:not(.dia){border-top:0}
+tbody tr:not(.dia) td{border:0;padding:0}
+td.de{grid-column:1/3;grid-row:1}td.num{grid-column:3;grid-row:1}
+td:first-child{grid-column:1;grid-row:2}td.cod{grid-column:2;grid-row:2}td.ori{display:none}td.est{grid-column:3;grid-row:2;width:auto}
+.dia{display:flex}.dia th{flex:1}.dia th:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){.nuevo td{animation:none;background:rgba(204,243,58,.22)}}
+@media(prefers-reduced-transparency:reduce){.vidrio{background:var(--negro)}}
+main.solo{grid-template-columns:minmax(0,1fr)}
+#llave{display:block;width:100%;height:50px;margin:8px 0 4px;padding:0 14px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);border-radius:14px;font:15px ui-monospace,Consolas,monospace}
+#paso-llave label[for=llave]{font-weight:600}
+.recordar{padding-left:0;background:none;margin-bottom:8px;cursor:pointer}
+.mano.chica{font-size:27px;margin:0}
+.aviso{border:2px solid var(--lima);margin-bottom:18px;overflow-wrap:anywhere}
+.monto{font:800 54px/1 var(--cond);margin:2px 0}
+#aviso-de{margin-bottom:14px}
+.res{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 12px;font-size:14px;white-space:nowrap;color:#fff}
+.res.si{background:var(--lima);border-color:var(--lima);color:#111}
+td.cod{white-space:nowrap}
+/* Cuadro «Verificar captura» de Avisame, con aspecto de vidrio */
+#verificar .avm{background:rgba(11,11,11,.66);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:20px;font-size:15px}
+#verificar .avm .avm-t{font-size:27px;gap:6px}
+#verificar .avm .avm-g{color:#e2e2e2;font-size:14px}
+#verificar .avm .avm-drop{color:#fff;font-size:15px;letter-spacing:0;text-transform:none;background:rgba(0,0,0,.35);padding:20px 14px}
+#verificar .avm .avm-drop:focus-within{outline:3px solid #fff;outline-offset:2px}
+#verificar .avm label{font-size:13px;letter-spacing:0;text-transform:none;color:#e2e2e2}
+#verificar .avm .avm-gr input{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.45);min-height:42px}
+#verificar .avm .avm-gr input:focus{border-color:var(--lima)}
+#verificar .avm .avm-b{min-height:48px;font-size:19px;line-height:26px}
+#verificar .avm .avm-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:960px){.der .aviso{position:fixed;left:12px;right:12px;top:12px;z-index:20;background:rgba(11,11,11,.9)}}
+@media(max-width:640px){td.cod{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true"><div class="sol"></div><div class="aro"></div></div>
+
+<header>
+  <span class="marca">avisame</span>
+  <span class="etiqueta" id="etiqueta">Pagos verificados</span>
+</header>
+
+<main id="cuerpo" class="solo">
+  <div class="izq">
+    <section id="bienvenida">
+      <h1>Verifica cada pago antes de entregar</h1>
+      <p class="mano">conecta el panel de tu negocio</p>
+      <div class="vidrio estrecho" aria-live="polite">
+        <form id="paso-llave" novalidate>
+          <label for="llave">Tu llave del panel</label>
+          <input id="llave" type="password" placeholder="pk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error nota">
+          <label class="check recordar"><input id="recordar" type="checkbox"> Recordar en este equipo</label>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button class="boton" id="conectar">Conectar</button>
+          <p id="nota" class="nota">Es privada: quien la tenga puede ver tus pagos. No la compartas con clientes.</p>
+        </form>
+        <div id="paso-estado" hidden>
+          <h2 id="titulo"></h2>
+          <p id="detalle"></p>
+          <button type="button" class="boton" id="reintentar" hidden>Reintentar</button>
+          <button type="button" class="boton borde" id="otra" hidden>Usar otra llave</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="registro" hidden>
+      <p id="alerta" class="alerta" role="alert" hidden></p>
+      <div class="resumen">
+        <div class="grande"><h2 id="rango"></h2><p id="total">S/ 0.00</p></div>
+        <dl>
+          <div><dt>Verificados</dt><dd id="cantidad">0</dd></div>
+          <div><dt>En revisión</dt><dd id="revision">0</dd></div>
+        </dl>
+      </div>
+      <div class="controles">
+        <div class="periodos" role="group" aria-label="Periodo">
+          <button type="button" data-p="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-p="semana" aria-pressed="false">7 días</button>
+          <button type="button" data-p="todo" aria-pressed="false">Todo</button>
+        </div>
+        <input id="buscar" type="search" placeholder="Nombre, código, pedido o monto" aria-label="Buscar por nombre, código, pedido o monto" autocomplete="off">
+        <button type="button" id="actualizar">Actualizar</button>
+        <button type="button" id="exportar">Descargar para Excel</button>
+      </div>
+      <div class="vidrio tabla">
+        <table>
+          <thead><tr><th>Hora</th><th>De</th><th>Código</th><th>Pedido</th><th class="num">Monto</th><th>Resultado</th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+        <p id="vacio" class="vacio" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="der" id="derecha" hidden>
+    <div id="aviso" class="vidrio aviso" role="status" hidden>
+      <p class="mano chica">¡pago verificado!</p>
+      <p id="aviso-monto" class="monto"></p>
+      <p id="aviso-de"></p>
+      <button type="button" class="boton" id="aviso-ok">Entendido</button>
+    </div>
+    <div id="verificar"></div>
+    <div class="salida"><button type="button" id="salir">Quitar la llave de este equipo</button></div>
+  </div>
+</main>
+<footer><span>Página independiente que usa el servicio Avisame. Panel privado del negocio.</span></footer>
+
+<script>
+/* Panel privado sobre avisame-cobro.js (Avisame).
+   La llave la escribe el dueño: se entrega solo al script de Avisame y se guarda en esta pestaña,
+   o en este equipo si marca «Recordar». Nunca va escrita en el archivo. */
+(function () {
+  "use strict";
+  var AVISAME = "https://avisame-verificapago.pages.dev/avisame-cobro.js";
+  var LLAVE = "cobro:llave", ERROR = "cobro:error";
+  var $ = function (id) { return document.getElementById(id); };
+  var pagos = [], vista = { periodo: "hoy", texto: "" }, nuevos = {}, llave = "";
+
+  // ---------- llave ----------
+  function guardado(alm, k) { try { return window[alm].getItem(k) || ""; } catch (e) { return ""; } }
+  function olvidar() { ["localStorage", "sessionStorage"].forEach(function (a) { try { window[a].removeItem(LLAVE); } catch (e) {} }); }
+  function error(t) { $("error").textContent = t || ""; $("error").hidden = !t; }
+  function estado(titulo, detalle, reintentar, otra) {
+    $("paso-llave").hidden = true; $("paso-estado").hidden = false;
+    $("titulo").textContent = titulo; $("detalle").textContent = detalle;
+    $("reintentar").hidden = !reintentar; $("otra").hidden = !otra;
+  }
+  $("paso-llave").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = $("llave").value.trim();
+    if (!/^pk_(live|test)_[\w-]{10,}$/.test(t)) { error(t ? "Esa no parece una llave del panel. Debe empezar con pk_live_" : "Pega la llave de tu panel."); $("llave").focus(); return; }
+    olvidar();
+    try { window[$("recordar").checked ? "localStorage" : "sessionStorage"].setItem(LLAVE, t); } catch (e) {}
+    $("llave").value = ""; llave = t; conectar();
+  });
+  $("llave").addEventListener("input", function () { error(""); });
+  $("reintentar").addEventListener("click", function () { location.reload(); });
+  function salir() { olvidar(); location.reload(); }
+  $("otra").addEventListener("click", salir);
+  $("salir").addEventListener("click", salir);
+
+  // ---------- conexión ----------
+  function conectar() {
+    estado("Conectando…", "Un momento, estamos entrando a tu panel.");
+    var s = document.createElement("script");
+    s.src = AVISAME; s.setAttribute("data-llave", llave);
+    s.onload = entrar;
+    s.onerror = function () { estado("No cargó Avisame", "Revisa tu internet y vuelve a intentarlo.", true, true); };
+    document.body.appendChild(s);
+  }
+  function entrar() {
+    if (!window.Avisame || !Avisame.verificados) return estado("No cargó Avisame", "Su servicio cambió o no está disponible.", true, true);
+    Avisame.verificados().then(function (l) {
+      pagos = l;
+      $("bienvenida").hidden = true; $("registro").hidden = false; $("derecha").hidden = false;
+      $("cuerpo").classList.remove("solo"); $("etiqueta").textContent = "Panel conectado";
+      pintar();
+      Avisame.verificador("#verificar", { alConfirmar: refrescar });
+      Avisame.alConfirmar(llego);
+      setInterval(function () { if (!document.hidden) refrescar(); }, 60000);
+    }).catch(function (e) {
+      if (e && e.codigo === "llave_invalida") {   // el script de Avisame solo admite una llave por carga: se recarga con el aviso
+        olvidar();
+        try { sessionStorage.setItem(ERROR, "Avisame no reconoce esa llave. Revísala o genera otra en tu panel."); } catch (x) {}
+        location.reload();
+        return;
+      }
+      estado("No se pudo conectar", (e && e.message) || "Vuelve a intentarlo.", true, true);
+    });
+  }
+  function refrescar() {
+    return Avisame.verificados().then(function (l) { pagos = l; $("alerta").hidden = true; pintar(); })
+      .catch(function () { $("alerta").textContent = "No se pudo actualizar. Lo que ves puede estar atrasado."; $("alerta").hidden = false; });
+  }
+  function llego(p) {              // solo pagos confirmados y con firma válida
+    nuevos[p.codigo] = 1; setTimeout(function () { delete nuevos[p.codigo]; }, 6000);
+    $("aviso-monto").textContent = soles(p.monto);
+    $("aviso-de").textContent = "de " + (p.nombre || p.yapeNombre || "Sin nombre") + (p.referencia ? " · pedido " + p.referencia : "");
+    $("aviso").hidden = false;
+    refrescar();
+  }
+  $("aviso-ok").addEventListener("click", function () { $("aviso").hidden = true; });
+
+  // ---------- vista ----------
+  function soles(m) { return "S/ " + Number(m || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function dos(n) { return ("0" + n).slice(-2); }
+  function cuando(p) { return new Date(p.horaPago || p.verificado || 0).getTime() || 0; }
+  function hora(t) { var d = new Date(t); return dos(d.getHours()) + ":" + dos(d.getMinutes()); }
+  function fecha(t) { var d = new Date(t); return dos(d.getDate()) + "/" + dos(d.getMonth() + 1) + "/" + d.getFullYear(); }
+  function dia(t) { var s = new Date(t).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function plano(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function bueno(p) { return p.resultado === "confirmado" && p.firmaValida; }
+  function nombre(p) { return p.nombre || p.yapeNombre || "Sin nombre"; }
+  function resultado(p) {
+    if (!p.firmaValida) return "Firma no válida";
+    return { confirmado: "✓ Verificado", revision: "En revisión", no_encontrado: "No encontrado", ya_usado: "Ya usado" }[p.resultado] || p.resultado;
+  }
+  function desde() { var d = new Date(); d.setHours(0, 0, 0, 0); if (vista.periodo === "semana") d.setDate(d.getDate() - 6); return vista.periodo === "todo" ? -1 : d.getTime(); }
+  function filtrados() {
+    var a = desde(), q = plano(vista.texto.trim());
+    return pagos.filter(function (p) {
+      return cuando(p) >= a && (!q || plano([nombre(p), p.codigo, p.referencia, Number(p.monto || 0).toFixed(2)].join(" ")).indexOf(q) >= 0);
+    }).sort(function (x, y) { return cuando(y) - cuando(x); });
+  }
+  function suma(l) { return l.filter(bueno).reduce(function (s, p) { return s + Math.round(p.monto * 100); }, 0) / 100; }
+  function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+  function pintar() {
+    var l = filtrados(), a = desde(), cuerpo = $("filas"), ultimo = "", porDia = {};
+    $("total").textContent = soles(suma(l));
+    $("cantidad").textContent = l.filter(bueno).length;
+    $("revision").textContent = l.filter(function (p) { return p.resultado === "revision"; }).length;
+    $("rango").textContent = vista.periodo === "hoy" ? dia(a) : vista.periodo === "semana" ? "Del " + fecha(a) + " al " + fecha(Date.now()) : "Todo lo que entrega Avisame";
+    cuerpo.textContent = "";
+    l.forEach(function (p) { var k = fecha(cuando(p)); (porDia[k] = porDia[k] || []).push(p); });
+    l.forEach(function (p) {
+      var t = cuando(p), k = fecha(t);
+      if (vista.periodo !== "hoy" && k !== ultimo) {
+        var d = el("tr", "dia"), x = el("th", "", t ? dia(t) : "Sin fecha"); x.colSpan = 4;
+        d.appendChild(x); d.appendChild(el("th", "num", soles(suma(porDia[k])))); d.appendChild(el("th")); cuerpo.appendChild(d); ultimo = k;
+      }
+      var f = el("tr", nuevos[p.codigo] ? "nuevo" : "");
+      f.appendChild(el("td", "", t ? hora(t) : "")); f.appendChild(el("td", "de", nombre(p)));
+      f.appendChild(el("td", "cod", p.codigo)); f.appendChild(el("td", "ori", p.referencia || "")); f.appendChild(el("td", "num", soles(p.monto)));
+      var e = el("td", "est"); e.appendChild(el("span", "res" + (bueno(p) ? " si" : ""), resultado(p))); f.appendChild(e); cuerpo.appendChild(f);
+    });
+    $("exportar").disabled = !l.length;
+    $("vacio").hidden = l.length > 0;
+    $("vacio").textContent = vista.texto ? "Ningún pago coincide con la búsqueda." : vista.periodo === "hoy" ? "Todavía no hay pagos verificados hoy." : "No hay pagos verificados en este periodo.";
+  }
+
+  // ---------- descarga: UTF-16 con tabulaciones, Excel lo abre en columnas y con tildes ----------
+  function celda(v) { v = String(v == null ? "" : v).replace(/[\t\r\n"]+/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+  $("exportar").addEventListener("click", function () {
+    var filas = [["Fecha", "Hora", "De", "Celular", "Código", "Pedido", "Monto (S/)", "Resultado"]].concat(filtrados().map(function (p) {
+      var t = cuando(p); return [t ? fecha(t) : "", t ? hora(t) : "", nombre(p), p.celular, p.codigo, p.referencia, Number(p.monto || 0).toFixed(2), resultado(p).replace("✓ ", "")];
+    }));
+    var t = "﻿" + filas.map(function (f) { return f.map(celda).join("\t"); }).join("\r\n"), u = new Uint16Array(t.length);
+    for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    var a = el("a"), h = new Date();
+    a.href = URL.createObjectURL(new Blob([u], { type: "text/csv" }));
+    a.download = "verificados_" + vista.periodo + "_" + h.getFullYear() + "-" + dos(h.getMonth() + 1) + "-" + dos(h.getDate()) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  });
+
+  var botones = document.querySelectorAll("button[data-p]");
+  botones.forEach(function (b) {
+    b.addEventListener("click", function () {
+      vista.periodo = b.getAttribute("data-p");
+      botones.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      pintar();
+    });
+  });
+  $("buscar").addEventListener("input", function () { vista.texto = this.value; pintar(); });
+  $("actualizar").addEventListener("click", function () {
+    var b = this; b.disabled = true; b.textContent = "Actualizando…";
+    refrescar().then(function () { b.disabled = false; b.textContent = "Actualizar"; });
+  });
+
+  // ---------- arranque ----------
+  if (location.protocol !== "https:") {
+    estado("Ábrela desde internet", "Avisame no acepta la llave del panel desde un archivo de la PC. Publica esta página y ábrela con su dirección https://");
+    return;
+  }
+  var previo = guardado("sessionStorage", ERROR);
+  if (previo) { error(previo); try { sessionStorage.removeItem(ERROR); } catch (e) {} }
+  llave = guardado("sessionStorage", LLAVE) || guardado("localStorage", LLAVE);
+  if (llave) conectar();
+})();
+</script>
+</body>
+</html>
