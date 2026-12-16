@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!-- La llave del panel NO se escribe en este archivo: se pide al abrir la página. Avisame indica que nunca debe quedar en una página pública.
-     Solo corre el código de esta página, el de Avisame y su lector de capturas.
+     Solo corre el código de esta página y el de Avisame.
      Si editas el <script> de abajo, el navegador lo bloquea hasta actualizar el sha256 de esta regla. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oRHhlbLq5Y3pgZbiiE8PJTSyTjy2Rg/abRDfMTGUNBE=' https://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src blob: https://avisame-verificapago.pages.dev; connect-src https://avisame-verificapago.pages.dev wss://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/ blob: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://avisame-verificapago.pages.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ylt2uu7McnD/1x1xj6bKSL+Y0V9fWqhX8H/IX4nD650=' https://avisame-verificapago.pages.dev; connect-src https://avisame-verificapago.pages.dev wss://avisame-verificapago.pages.dev; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Pagos verificados</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0b'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23CCF33A' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Caveat:wght@600&display=swap">
@@ -118,18 +118,11 @@ main.solo{grid-template-columns:minmax(0,1fr)}
 .res{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 12px;font-size:14px;white-space:nowrap;color:#fff}
 .res.si{background:var(--lima);border-color:var(--lima);color:#111}
 td.cod{white-space:nowrap}
-/* Cuadro «Verificar captura» de Avisame, con aspecto de vidrio */
-#verificar .avm{background:rgba(11,11,11,.66);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:20px;font-size:15px}
-#verificar .avm .avm-t{font-size:27px;gap:6px}
-#verificar .avm .avm-g{color:#e2e2e2;font-size:14px}
-#verificar .avm .avm-drop{color:#fff;font-size:15px;letter-spacing:0;text-transform:none;background:rgba(0,0,0,.35);padding:20px 14px}
-#verificar .avm .avm-drop:focus-within{outline:3px solid #fff;outline-offset:2px}
-#verificar .avm label{font-size:13px;letter-spacing:0;text-transform:none;color:#e2e2e2}
-#verificar .avm .avm-gr input{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.45);min-height:42px}
-#verificar .avm .avm-gr input:focus{border-color:var(--lima)}
-#verificar .avm .avm-b{min-height:48px;font-size:19px;line-height:26px}
-#verificar .avm .avm-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:960px){.der .aviso{position:fixed;left:12px;right:12px;top:12px;z-index:20;background:rgba(11,11,11,.9)}}
+/* Solo lectura: una columna; el aviso de pago nuevo flota arriba a la derecha */
+.resumen dl{background:rgba(11,11,11,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:14px 20px}
+.der{position:fixed;right:max(28px,calc((100vw - 1264px)/2));top:24px;width:350px;max-width:none;z-index:20}
+.der .aviso{margin:0;background:rgba(11,11,11,.86)}
+@media(max-width:960px){.der{left:12px;right:12px;top:12px;width:auto}}
 @media(max-width:640px){td.cod{font-size:14px}}
 </style>
 </head>
@@ -144,7 +137,7 @@ td.cod{white-space:nowrap}
 <main id="cuerpo" class="solo">
   <div class="izq">
     <section id="bienvenida">
-      <h1>Verifica cada pago antes de entregar</h1>
+      <h1>Mira tus pagos en vivo</h1>
       <p class="mano">conecta el panel de tu negocio</p>
       <div class="vidrio estrecho" aria-live="polite">
         <form id="paso-llave" novalidate>
@@ -190,6 +183,7 @@ td.cod{white-space:nowrap}
         </table>
         <p id="vacio" class="vacio" hidden></p>
       </div>
+      <div class="salida"><button type="button" id="salir">Quitar la llave de este equipo</button></div>
     </section>
   </div>
 
@@ -200,8 +194,6 @@ td.cod{white-space:nowrap}
       <p id="aviso-de"></p>
       <button type="button" class="boton" id="aviso-ok">Entendido</button>
     </div>
-    <div id="verificar"></div>
-    <div class="salida"><button type="button" id="salir">Quitar la llave de este equipo</button></div>
   </div>
 </main>
 <footer><span>Página independiente que usa el servicio Avisame. Panel privado del negocio.</span></footer>
@@ -254,9 +246,8 @@ td.cod{white-space:nowrap}
     Avisame.verificados().then(function (l) {
       pagos = l;
       $("bienvenida").hidden = true; $("registro").hidden = false; $("derecha").hidden = false;
-      $("cuerpo").classList.remove("solo"); $("etiqueta").textContent = "Panel conectado";
+      $("etiqueta").textContent = "Panel conectado";
       pintar();
-      Avisame.verificador("#verificar", { alConfirmar: refrescar });
       Avisame.alConfirmar(llego);
       setInterval(function () { if (!document.hidden) refrescar(); }, 60000);
     }).catch(function (e) {
