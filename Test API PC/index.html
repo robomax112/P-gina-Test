@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- Solo corre el código de esta página y el de Avisame, y solo se habla con Avisame: aquí se escribe un token.
+<!-- La llave del panel NO se escribe en este archivo: se pide al abrir la página. Avisame indica que nunca debe quedar en una página pública.
+     Solo corre el código de esta página, el de Avisame y su lector de capturas.
      Si editas el <script> de abajo, el navegador lo bloquea hasta actualizar el sha256 de esta regla. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r72liNRaKWUbfabtBAgzu8t5olQv3Pjgve9PQz+E5BA=' https://avisame-verificapago.pages.dev; connect-src https://avisame-verificapago.pages.dev wss://avisame-verificapago.pages.dev; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Pagos recibidos</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23CCF33A'/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oRHhlbLq5Y3pgZbiiE8PJTSyTjy2Rg/abRDfMTGUNBE=' https://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src blob: https://avisame-verificapago.pages.dev; connect-src https://avisame-verificapago.pages.dev wss://avisame-verificapago.pages.dev https://cdn.jsdelivr.net/npm/ blob: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://avisame-verificapago.pages.dev; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Pagos verificados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0b'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23CCF33A' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Caveat:wght@600&display=swap">
 <style>
 :root{--negro:#0b0b0b;--lima:#CCF33A;--linea:rgba(255,255,255,.24);--tenue:#e2e2e2;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -106,6 +107,30 @@ td:first-child{grid-column:1;grid-row:2}td.cod{grid-column:2;grid-row:2}td.ori{d
 }
 @media(prefers-reduced-motion:reduce){.nuevo td{animation:none;background:rgba(204,243,58,.22)}}
 @media(prefers-reduced-transparency:reduce){.vidrio{background:var(--negro)}}
+main.solo{grid-template-columns:minmax(0,1fr)}
+#llave{display:block;width:100%;height:50px;margin:8px 0 4px;padding:0 14px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.55);border-radius:14px;font:15px ui-monospace,Consolas,monospace}
+#paso-llave label[for=llave]{font-weight:600}
+.recordar{padding-left:0;background:none;margin-bottom:8px;cursor:pointer}
+.mano.chica{font-size:27px;margin:0}
+.aviso{border:2px solid var(--lima);margin-bottom:18px;overflow-wrap:anywhere}
+.monto{font:800 54px/1 var(--cond);margin:2px 0}
+#aviso-de{margin-bottom:14px}
+.res{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 12px;font-size:14px;white-space:nowrap;color:#fff}
+.res.si{background:var(--lima);border-color:var(--lima);color:#111}
+td.cod{white-space:nowrap}
+/* Cuadro «Verificar captura» de Avisame, con aspecto de vidrio */
+#verificar .avm{background:rgba(11,11,11,.66);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:20px;font-size:15px}
+#verificar .avm .avm-t{font-size:27px;gap:6px}
+#verificar .avm .avm-g{color:#e2e2e2;font-size:14px}
+#verificar .avm .avm-drop{color:#fff;font-size:15px;letter-spacing:0;text-transform:none;background:rgba(0,0,0,.35);padding:20px 14px}
+#verificar .avm .avm-drop:focus-within{outline:3px solid #fff;outline-offset:2px}
+#verificar .avm label{font-size:13px;letter-spacing:0;text-transform:none;color:#e2e2e2}
+#verificar .avm .avm-gr input{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.45);min-height:42px}
+#verificar .avm .avm-gr input:focus{border-color:var(--lima)}
+#verificar .avm .avm-b{min-height:48px;font-size:19px;line-height:26px}
+#verificar .avm .avm-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:960px){.der .aviso{position:fixed;left:12px;right:12px;top:12px;z-index:20;background:rgba(11,11,11,.9)}}
+@media(max-width:640px){td.cod{font-size:14px}}
 </style>
 </head>
 <body>
@@ -113,384 +138,235 @@ td:first-child{grid-column:1;grid-row:2}td.cod{grid-column:2;grid-row:2}td.ori{d
 
 <header>
   <span class="marca">avisame</span>
-  <span class="etiqueta">Panel de pagos</span>
+  <span class="etiqueta" id="etiqueta">Pagos verificados</span>
 </header>
 
-<main>
+<main id="cuerpo" class="solo">
   <div class="izq">
-    <p id="alerta" class="alerta" role="alert" hidden></p>
-
-    <section id="bienvenida" hidden>
-      <h1>Mira llegar tus yapes a esta pantalla</h1>
-      <p class="mano">pruébalo con tu propio negocio</p>
+    <section id="bienvenida">
+      <h1>Verifica cada pago antes de entregar</h1>
+      <p class="mano">conecta el panel de tu negocio</p>
       <div class="vidrio estrecho" aria-live="polite">
-        <form id="paso-token" novalidate>
-          <label for="token">Tu token</label>
-          <input id="token" type="text" placeholder="avl_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error nota">
+        <form id="paso-llave" novalidate>
+          <label for="llave">Tu llave del panel</label>
+          <input id="llave" type="password" placeholder="pk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error nota">
+          <label class="check recordar"><input id="recordar" type="checkbox"> Recordar en este equipo</label>
           <p id="error" class="error" role="alert" hidden></p>
           <button class="boton" id="conectar">Conectar</button>
-          <p id="nota" class="nota">Sirve una sola vez. Ten tu celular Servidor con internet.</p>
+          <p id="nota" class="nota">Es privada: quien la tenga puede ver tus pagos. No la compartas con clientes.</p>
         </form>
         <div id="paso-estado" hidden>
           <h2 id="titulo"></h2>
           <p id="detalle"></p>
-          <button type="button" class="boton borde" id="cancelar">Cancelar</button>
+          <button type="button" class="boton" id="reintentar" hidden>Reintentar</button>
+          <button type="button" class="boton borde" id="otra" hidden>Usar otra llave</button>
         </div>
       </div>
     </section>
 
     <section id="registro" hidden>
+      <p id="alerta" class="alerta" role="alert" hidden></p>
       <div class="resumen">
         <div class="grande"><h2 id="rango"></h2><p id="total">S/ 0.00</p></div>
         <dl>
-          <div><dt>Pagos</dt><dd id="cantidad">0</dd></div>
-          <div><dt>Por atender</dt><dd id="pendientes">0</dd></div>
+          <div><dt>Verificados</dt><dd id="cantidad">0</dd></div>
+          <div><dt>En revisión</dt><dd id="revision">0</dd></div>
         </dl>
       </div>
       <div class="controles">
         <div class="periodos" role="group" aria-label="Periodo">
           <button type="button" data-p="hoy" aria-pressed="true">Hoy</button>
-          <button type="button" data-p="ayer" aria-pressed="false">Ayer</button>
           <button type="button" data-p="semana" aria-pressed="false">7 días</button>
-          <button type="button" data-p="mes" aria-pressed="false">Este mes</button>
           <button type="button" data-p="todo" aria-pressed="false">Todo</button>
         </div>
-        <input id="buscar" type="search" placeholder="Nombre, código o monto" aria-label="Buscar por nombre, código o monto" autocomplete="off">
-        <select id="origen" aria-label="Origen" hidden></select>
-        <label class="check"><input id="soloPend" type="checkbox"> Solo por atender</label>
+        <input id="buscar" type="search" placeholder="Nombre, código, pedido o monto" aria-label="Buscar por nombre, código, pedido o monto" autocomplete="off">
+        <button type="button" id="actualizar">Actualizar</button>
         <button type="button" id="exportar">Descargar para Excel</button>
       </div>
       <div class="vidrio tabla">
         <table>
-          <thead><tr><th>Hora</th><th>De</th><th>Código</th><th>Origen</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+          <thead><tr><th>Hora</th><th>De</th><th>Código</th><th>Pedido</th><th class="num">Monto</th><th>Resultado</th></tr></thead>
           <tbody id="filas"></tbody>
         </table>
         <p id="vacio" class="vacio" hidden></p>
-        <button type="button" id="mas" hidden>Mostrar más</button>
       </div>
     </section>
   </div>
 
-  <div class="der">
-    <div id="pantalla"></div>
-    <div id="salida" class="salida" hidden>
-      <button type="button" id="salir">Desconectar este equipo</button>
-      <div id="confirmar" class="vidrio" hidden>
-        <p>Se borrarán la conexión y <strong>todos los pagos guardados</strong> en este navegador. Para volver a conectar necesitarás otro token.</p>
-        <button type="button" class="boton" id="quedarse">Seguir conectado</button>
-        <button type="button" class="boton borde" id="borrar">Borrar y desconectar</button>
-      </div>
+  <div class="der" id="derecha" hidden>
+    <div id="aviso" class="vidrio aviso" role="status" hidden>
+      <p class="mano chica">¡pago verificado!</p>
+      <p id="aviso-monto" class="monto"></p>
+      <p id="aviso-de"></p>
+      <button type="button" class="boton" id="aviso-ok">Entendido</button>
     </div>
+    <div id="verificar"></div>
+    <div class="salida"><button type="button" id="salir">Quitar la llave de este equipo</button></div>
   </div>
 </main>
-<footer><span>Página independiente que usa el servicio Avisame. Los pagos se guardan solo en este navegador.</span></footer>
+<footer><span>Página independiente que usa el servicio Avisame. Panel privado del negocio.</span></footer>
 
 <script>
-/* Registro de pagos sobre Avisame (pc.js).
-   pc.js entrega cada pago llamando a window.onPago({id, monto, nombre, codigo, origen, cuando, prueba, recuperado}).
-   Aquí se guardan todos en este navegador (pc.js solo conserva los últimos 200). */
+/* Panel privado sobre avisame-cobro.js (Avisame).
+   La llave la escribe el dueño: se entrega solo al script de Avisame y se guarda en esta pestaña,
+   o en este equipo si marca «Recordar». Nunca va escrita en el archivo. */
 (function () {
   "use strict";
-  var CLAVE = "registro:pagos", PAGINA = 200;
+  var AVISAME = "https://avisame-verificapago.pages.dev/avisame-cobro.js";
+  var LLAVE = "cobro-pc:llave", ERROR = "cobro-pc:error";
   var $ = function (id) { return document.getElementById(id); };
-  var pagos = [], crudo = null, atendCrudo = null;
-  var vista = { periodo: "hoy", texto: "", origen: "", soloPend: false, tope: PAGINA };
-  var nuevos = {};
+  var pagos = [], vista = { periodo: "hoy", texto: "" }, nuevos = {}, llave = "";
 
-  // ---------- guardado ----------
-  function leer(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function alerta(t) { $("alerta").textContent = t; $("alerta").hidden = !t; }
-  function cargar() {
-    var v = null;
-    try { v = localStorage.getItem(CLAVE); } catch (e) {}
-    if (v === crudo) return false;
-    try { pagos = v ? JSON.parse(v) : []; crudo = v; }
-    catch (e) { alerta("No se pudo leer el registro guardado en este navegador."); return false; }
-    return true;
+  // ---------- llave ----------
+  function guardado(alm, k) { try { return window[alm].getItem(k) || ""; } catch (e) { return ""; } }
+  function olvidar() { ["localStorage", "sessionStorage"].forEach(function (a) { try { window[a].removeItem(LLAVE); } catch (e) {} }); }
+  function error(t) { $("error").textContent = t || ""; $("error").hidden = !t; }
+  function estado(titulo, detalle, reintentar, otra) {
+    $("paso-llave").hidden = true; $("paso-estado").hidden = false;
+    $("titulo").textContent = titulo; $("detalle").textContent = detalle;
+    $("reintentar").hidden = !reintentar; $("otra").hidden = !otra;
   }
-  function guardar() {
-    pagos.sort(function (a, b) { return b.t - a.t; });
-    try { var v = JSON.stringify(pagos); localStorage.setItem(CLAVE, v); crudo = v; }
-    catch (e) { alerta("El navegador no pudo guardar el registro. Descarga los pagos para Excel antes de cerrar esta página."); }
-  }
-  function agregar(lista) {
-    cargar();                       // otra pestaña pudo guardar antes
-    var hay = {}, n = [];
-    pagos.forEach(function (p) { hay[p.i] = 1; });
-    lista.forEach(function (p) {
-      if (hay[p.i]) return;
-      hay[p.i] = 1; pagos.push(p); n.push(p);
-    });
-    if (n.length) guardar();
-    return n;
-  }
-  function pago(i, m, n, c, o, t, prueba, rec) {
-    return { i: i == null ? [t, m, n].join("|") : String(i), m: Number(m) || 0, n: n ? String(n) : "", c: c == null ? "" : String(c), o: o ? String(o) : "",
-      t: new Date(t).getTime() || Date.now(), p: prueba ? 1 : 0, r: rec ? 1 : 0, a: 0 };
-  }
+  $("paso-llave").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = $("llave").value.trim();
+    if (!/^pk_(live|test)_[\w-]{10,}$/.test(t)) { error(t ? "Esa no parece una llave del panel. Debe empezar con pk_live_" : "Pega la llave de tu panel."); $("llave").focus(); return; }
+    olvidar();
+    try { window[$("recordar").checked ? "localStorage" : "sessionStorage"].setItem(LLAVE, t); } catch (e) {}
+    $("llave").value = ""; llave = t; conectar();
+  });
+  $("llave").addEventListener("input", function () { error(""); });
+  $("reintentar").addEventListener("click", function () { location.reload(); });
+  function salir() { olvidar(); location.reload(); }
+  $("otra").addEventListener("click", salir);
+  $("salir").addEventListener("click", salir);
 
-  // ---------- enlace con pc.js ----------
-  function conectada() { try { return localStorage.getItem("avisame:pc") !== null; } catch (e) { return false; } }
-  function prefijos() {            // pc.js guarda sus listas en avisame:<pc>:pagos y avisame:<pc>:atend
-    var r = [];
-    try { for (var i = 0; i < localStorage.length; i++) { var m = /^(avisame:.+:)pagos$/.exec(localStorage.key(i)); if (m) r.push(m[1]); } } catch (e) {}
-    return r.sort();
+  // ---------- conexión ----------
+  function conectar() {
+    estado("Conectando…", "Un momento, estamos entrando a tu panel.");
+    var s = document.createElement("script");
+    s.src = AVISAME; s.setAttribute("data-llave", llave);
+    s.onload = entrar;
+    s.onerror = function () { estado("No cargó Avisame", "Revisa tu internet y vuelve a intentarlo.", true, true); };
+    document.body.appendChild(s);
   }
-  function tiene(x, id) { return leer(x + "pagos", []).some(function (p) { return String(p.i) === id; }); }
-  function importar() {
-    prefijos().forEach(function (x) {
-      agregar(leer(x + "pagos", []).map(function (p) { return pago(p.i, p.m, p.n, p.c, p.o, p.t, p.p, p.rec); }));
+  function entrar() {
+    if (!window.Avisame || !Avisame.verificados) return estado("No cargó Avisame", "Su servicio cambió o no está disponible.", true, true);
+    Avisame.verificados().then(function (l) {
+      pagos = l;
+      $("bienvenida").hidden = true; $("registro").hidden = false; $("derecha").hidden = false;
+      $("cuerpo").classList.remove("solo"); $("etiqueta").textContent = "Panel conectado";
+      pintar();
+      Avisame.verificador("#verificar", { alConfirmar: refrescar });
+      Avisame.alConfirmar(llego);
+      setInterval(function () { if (!document.hidden) refrescar(); }, 60000);
+    }).catch(function (e) {
+      if (e && e.codigo === "llave_invalida") {   // el script de Avisame solo admite una llave por carga: se recarga con el aviso
+        olvidar();
+        try { sessionStorage.setItem(ERROR, "Avisame no reconoce esa llave. Revísala o genera otra en tu panel."); } catch (x) {}
+        location.reload();
+        return;
+      }
+      estado("No se pudo conectar", (e && e.message) || "Vuelve a intentarlo.", true, true);
     });
   }
-  window.onPago = function (d) {
-    agregar([pago(d.id, d.monto, d.nombre, d.codigo, d.origen, d.cuando, d.prueba, d.recuperado)]).forEach(function (p) {
-      nuevos[p.i] = 1; setTimeout(function () { delete nuevos[p.i]; }, 6000);
-    });
-    pintar();
-  };
-  function inicioDia() { var x = new Date(); x.setHours(0, 0, 0, 0); return x; }
-  function esHoy(p) { return p.t >= inicioDia().getTime(); }
-  // «Atendido» de hoy es el mismo dato en el recuadro de Avisame y en esta tabla.
-  function sincronizarAtendidos() {
-    var xs = prefijos(), v = xs.map(function (x) { return localStorage.getItem(x + "atend") || ""; }).join("\n");
-    if (v === atendCrudo) return false;
-    atendCrudo = v;
-    var estado = {}, cambio = false;
-    xs.forEach(function (x) {
-      var at = leer(x + "atend", []);
-      leer(x + "pagos", []).forEach(function (p) { estado[p.i] = at.indexOf(p.i) >= 0 ? 1 : 0; });
-    });
-    pagos.forEach(function (p) {
-      if (!(p.i in estado) || !esHoy(p) || p.a === estado[p.i]) return;
-      p.a = estado[p.i]; cambio = true;
-    });
-    if (cambio) guardar();
-    return cambio;
+  function refrescar() {
+    return Avisame.verificados().then(function (l) { pagos = l; $("alerta").hidden = true; pintar(); })
+      .catch(function () { $("alerta").textContent = "No se pudo actualizar. Lo que ves puede estar atrasado."; $("alerta").hidden = false; });
   }
-  function alternar(id) {
-    cargar();
-    var p = pagos.filter(function (x) { return x.i === id; })[0]; if (!p) return;
-    var fila = null, host = $("avisame-web");
-    p.a = p.a ? 0 : 1; guardar();
-    if (esHoy(p)) {
-      if (host && host.shadowRoot) host.shadowRoot.querySelectorAll("#lista .pago").forEach(function (f) { if (f.getAttribute("data-i") === id) fila = f; });
-      if (fila) fila.click();      // el recuadro guarda y se repinta solo
-      prefijos().forEach(function (x) {
-        if (!tiene(x, id)) return;
-        var at = leer(x + "atend", []), k = at.indexOf(id);
-        if (p.a && k < 0) at.unshift(id); else if (!p.a && k >= 0) at.splice(k, 1); else return;
-        try { localStorage.setItem(x + "atend", JSON.stringify(at)); } catch (e) {}
-      });
-    }
-    pintar();
+  function llego(p) {              // solo pagos confirmados y con firma válida
+    nuevos[p.codigo] = 1; setTimeout(function () { delete nuevos[p.codigo]; }, 6000);
+    $("aviso-monto").textContent = soles(p.monto);
+    $("aviso-de").textContent = "de " + (p.nombre || p.yapeNombre || "Sin nombre") + (p.referencia ? " · pedido " + p.referencia : "");
+    $("aviso").hidden = false;
+    refrescar();
   }
+  $("aviso-ok").addEventListener("click", function () { $("aviso").hidden = true; });
 
   // ---------- vista ----------
-  function soles(m) { return "S/ " + Number(m).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function soles(m) { return "S/ " + Number(m || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function dos(n) { return ("0" + n).slice(-2); }
+  function cuando(p) { return new Date(p.horaPago || p.verificado || 0).getTime() || 0; }
   function hora(t) { var d = new Date(t); return dos(d.getHours()) + ":" + dos(d.getMinutes()); }
   function fecha(t) { var d = new Date(t); return dos(d.getDate()) + "/" + dos(d.getMonth() + 1) + "/" + d.getFullYear(); }
   function dia(t) { var s = new Date(t).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); }
-  function limites() {
-    var a = inicioDia(), b = new Date(a); b.setDate(b.getDate() + 1);
-    if (vista.periodo === "ayer") { b = new Date(a); a.setDate(a.getDate() - 1); }
-    if (vista.periodo === "semana") a.setDate(a.getDate() - 6);
-    if (vista.periodo === "mes") a.setDate(1);
-    if (vista.periodo === "todo") return [0, Infinity];
-    return [a.getTime(), b.getTime()];
-  }
   function plano(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function bueno(p) { return p.resultado === "confirmado" && p.firmaValida; }
+  function nombre(p) { return p.nombre || p.yapeNombre || "Sin nombre"; }
+  function resultado(p) {
+    if (!p.firmaValida) return "Firma no válida";
+    return { confirmado: "✓ Verificado", revision: "En revisión", no_encontrado: "No encontrado", ya_usado: "Ya usado" }[p.resultado] || p.resultado;
+  }
+  function desde() { var d = new Date(); d.setHours(0, 0, 0, 0); if (vista.periodo === "semana") d.setDate(d.getDate() - 6); return vista.periodo === "todo" ? -1 : d.getTime(); }
   function filtrados() {
-    var l = limites(), q = plano(vista.texto.trim());
+    var a = desde(), q = plano(vista.texto.trim());
     return pagos.filter(function (p) {
-      return p.t >= l[0] && p.t < l[1] && (!vista.soloPend || !p.a) && (!vista.origen || p.o === vista.origen) &&
-        (!q || plano(p.n + " " + p.c + " " + p.m.toFixed(2)).indexOf(q) >= 0);
-    });
+      return cuando(p) >= a && (!q || plano([nombre(p), p.codigo, p.referencia, Number(p.monto || 0).toFixed(2)].join(" ")).indexOf(q) >= 0);
+    }).sort(function (x, y) { return cuando(y) - cuando(x); });
   }
-  function suma(l) { return l.reduce(function (s, p) { return s + (p.p ? 0 : Math.round(p.m * 100)); }, 0) / 100; }
+  function suma(l) { return l.filter(bueno).reduce(function (s, p) { return s + Math.round(p.monto * 100); }, 0) / 100; }
   function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
-
-  function pintarOrigenes() {
-    var v = {}; pagos.forEach(function (p) { if (p.o) v[p.o] = 1; });
-    var n = Object.keys(v).sort(), s = $("origen"), firma = JSON.stringify(n);
-    s.hidden = n.length < 2;
-    if (s.getAttribute("data-v") === firma) return;
-    s.setAttribute("data-v", firma); s.textContent = "";
-    [""].concat(n).forEach(function (o) { var x = el("option", "", o || "Todos los orígenes"); x.value = o; s.appendChild(x); });
-    s.value = vista.origen;
-  }
   function pintar() {
-    var l = filtrados(), reales = l.filter(function (p) { return !p.p; }), lim = limites(), hayPc = conectada();
-    var unDia = vista.periodo === "hoy" || vista.periodo === "ayer";
-    pintarOrigenes();
+    var l = filtrados(), a = desde(), cuerpo = $("filas"), ultimo = "", porDia = {};
     $("total").textContent = soles(suma(l));
-    $("cantidad").textContent = reales.length;
-    $("pendientes").textContent = reales.filter(function (p) { return !p.a; }).length;
-    $("rango").textContent = vista.periodo === "todo" ? "Todo lo registrado en este equipo" : unDia ? dia(lim[0]) : "Del " + fecha(lim[0]) + " al " + fecha(lim[1] - 1);
-    var porAtender = pagos.filter(function (p) { return esHoy(p) && !p.a && !p.p; }).length;
-    document.title = (porAtender ? "(" + porAtender + ") " : "") + "Pagos recibidos";
-
-    var cuerpo = $("filas"), foco = document.activeElement && document.activeElement.getAttribute("data-i");
+    $("cantidad").textContent = l.filter(bueno).length;
+    $("revision").textContent = l.filter(function (p) { return p.resultado === "revision"; }).length;
+    $("rango").textContent = vista.periodo === "hoy" ? dia(a) : vista.periodo === "semana" ? "Del " + fecha(a) + " al " + fecha(Date.now()) : "Todo lo que entrega Avisame";
     cuerpo.textContent = "";
-    var porDia = {}, ultimo = "";
-    if (!unDia) l.forEach(function (p) { var k = fecha(p.t); (porDia[k] = porDia[k] || []).push(p); });
-    l.slice(0, vista.tope).forEach(function (p) {
-      var k = fecha(p.t);
-      if (!unDia && k !== ultimo) {
-        var d = el("tr", "dia"), a = el("th", "", dia(p.t)); a.colSpan = 4;
-        d.appendChild(a); d.appendChild(el("th", "num", soles(suma(porDia[k])))); d.appendChild(el("th")); cuerpo.appendChild(d); ultimo = k;
+    l.forEach(function (p) { var k = fecha(cuando(p)); (porDia[k] = porDia[k] || []).push(p); });
+    l.forEach(function (p) {
+      var t = cuando(p), k = fecha(t);
+      if (vista.periodo !== "hoy" && k !== ultimo) {
+        var d = el("tr", "dia"), x = el("th", "", t ? dia(t) : "Sin fecha"); x.colSpan = 4;
+        d.appendChild(x); d.appendChild(el("th", "num", soles(suma(porDia[k])))); d.appendChild(el("th")); cuerpo.appendChild(d); ultimo = k;
       }
-      var f = el("tr", (p.a ? "atendido " : "") + (nuevos[p.i] ? "nuevo" : ""));
-      f.appendChild(el("td", "", hora(p.t)));
-      var n = el("td", "de", p.n || "Sin nombre");
-      if (p.p) n.appendChild(el("span", "etq", "Prueba, no suma"));
-      else if (p.r) n.appendChild(el("span", "etq", "Recuperado"));
-      f.appendChild(n);
-      f.appendChild(el("td", "cod", p.c)); f.appendChild(el("td", "ori", p.o)); f.appendChild(el("td", "num", soles(p.m)));
-      var e = el("td", "est"), b = el("button", "estado", p.a ? "✓ Atendido" : "Atender");
-      b.type = "button"; b.setAttribute("data-i", p.i); b.setAttribute("aria-pressed", p.a ? "true" : "false");
-      b.setAttribute("aria-label", (p.a ? "Atendido: " : "Marcar como atendido: ") + (p.n || "pago") + ", " + soles(p.m));
-      e.appendChild(b); f.appendChild(e); cuerpo.appendChild(f);
-      if (foco === p.i) b.focus({ preventScroll: true });
+      var f = el("tr", nuevos[p.codigo] ? "nuevo" : "");
+      f.appendChild(el("td", "", t ? hora(t) : "")); f.appendChild(el("td", "de", nombre(p)));
+      f.appendChild(el("td", "cod", p.codigo)); f.appendChild(el("td", "ori", p.referencia || "")); f.appendChild(el("td", "num", soles(p.monto)));
+      var e = el("td", "est"); e.appendChild(el("span", "res" + (bueno(p) ? " si" : ""), resultado(p))); f.appendChild(e); cuerpo.appendChild(f);
     });
-    $("mas").hidden = l.length <= vista.tope;
     $("exportar").disabled = !l.length;
     $("vacio").hidden = l.length > 0;
-    $("vacio").textContent = vista.texto || vista.origen || vista.soloPend ? "Ningún pago coincide con el filtro." :
-      !hayPc ? "Los pagos aparecerán aquí cuando conectes esta PC." :
-      vista.periodo === "hoy" ? "Todavía no llegó ningún pago hoy." : "No hay pagos registrados en este periodo.";
+    $("vacio").textContent = vista.texto ? "Ningún pago coincide con la búsqueda." : vista.periodo === "hoy" ? "Todavía no hay pagos verificados hoy." : "No hay pagos verificados en este periodo.";
   }
 
   // ---------- descarga: UTF-16 con tabulaciones, Excel lo abre en columnas y con tildes ----------
-  function celda(v) { v = String(v).replace(/[\t\r\n"]+/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }
-  function exportar() {
-    var filas = [["Fecha", "Hora", "De", "Código", "Origen", "Monto (S/)", "Estado", "Tipo"]].concat(filtrados().map(function (p) {
-      return [fecha(p.t), hora(p.t), p.n, p.c, p.o, p.m.toFixed(2), p.a ? "Atendido" : "Por atender", p.p ? "Prueba" : "Pago"];
+  function celda(v) { v = String(v == null ? "" : v).replace(/[\t\r\n"]+/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+  $("exportar").addEventListener("click", function () {
+    var filas = [["Fecha", "Hora", "De", "Celular", "Código", "Pedido", "Monto (S/)", "Resultado"]].concat(filtrados().map(function (p) {
+      var t = cuando(p); return [t ? fecha(t) : "", t ? hora(t) : "", nombre(p), p.celular, p.codigo, p.referencia, Number(p.monto || 0).toFixed(2), resultado(p).replace("✓ ", "")];
     }));
     var t = "﻿" + filas.map(function (f) { return f.map(celda).join("\t"); }).join("\r\n"), u = new Uint16Array(t.length);
     for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
     var a = el("a"), h = new Date();
     a.href = URL.createObjectURL(new Blob([u], { type: "text/csv" }));
-    a.download = "pagos_" + vista.periodo + "_" + h.getFullYear() + "-" + dos(h.getMonth() + 1) + "-" + dos(h.getDate()) + ".csv";
+    a.download = "verificados_" + vista.periodo + "_" + h.getFullYear() + "-" + dos(h.getMonth() + 1) + "-" + dos(h.getDate()) + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-  }
+  });
 
-  // ---------- controles ----------
   var botones = document.querySelectorAll("button[data-p]");
   botones.forEach(function (b) {
     b.addEventListener("click", function () {
-      vista.periodo = b.getAttribute("data-p"); vista.tope = PAGINA;
+      vista.periodo = b.getAttribute("data-p");
       botones.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       pintar();
     });
   });
-  $("buscar").addEventListener("input", function () { vista.texto = this.value; vista.tope = PAGINA; pintar(); });
-  $("origen").addEventListener("change", function () { vista.origen = this.value; pintar(); });
-  $("soloPend").addEventListener("change", function () { vista.soloPend = this.checked; pintar(); });
-  $("mas").addEventListener("click", function () { vista.tope += PAGINA; pintar(); });
-  $("exportar").addEventListener("click", exportar);
-  $("filas").addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) alternar(b.getAttribute("data-i")); });
-
-  cargar(); importar(); sincronizarAtendidos(); pintar();
-  var hoy = inicioDia().getTime(), estaba = conectada();
-  setInterval(function () {        // cambios hechos en el recuadro o en otra pestaña, y cambio de día
-    var c = cargar(), s = sincronizarAtendidos(), h = inicioDia().getTime(), x = conectada();
-    if (c || s || h !== hoy || x !== estaba) { hoy = h; estaba = x; pintar(); }
-  }, 1000);
-  window.hayRegistro = function () { return pagos.length > 0; };
-})();
-
-/* Conexión: el widget es el de Avisame (pc.js). Aquí se le da aspecto de vidrio y se le pasa el token escrito.
-   Esta página no guarda el token ni lo envía a ningún otro sitio. */
-(function () {
-  "use strict";
-  var AVISAME = "https://avisame-verificapago.pages.dev/pc.js";
-  var $ = function (id) { return document.getElementById(id); };
-  var raiz = null;
-  var VIDRIO =
-    ":host{display:block}" +
-    ".caja,.aviso{position:relative;inset:auto;width:auto;box-sizing:border-box;background:rgba(11,11,11,.66);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:20px;font-size:15px;box-shadow:none}" +
-    ".aviso{border:2px solid #CCF33A;margin-bottom:18px}" +
-    ".hoy,.nota{color:#e6e6e6;font-size:14px}.hoy{margin:12px 0 8px}" +
-    ".pago{font-size:14.5px;padding:9px 0;border-top-color:rgba(255,255,255,.25)}" +
-    ".pago span:first-child{flex:1;max-width:none;min-width:0}.pago span:last-child{white-space:nowrap}" +
-    ".tag{font-size:12.5px}.t-a,.at span{color:#d2d2d2}" +
-    ".lista{max-height:230px}" +
-    ".btn{min-height:44px;font-size:18px}.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}" +
-    ".aviso [style*='#aaa'],.aviso [style*='#bbb']{color:#e6e6e6!important;font-size:14px!important}" +
-    "#cx{display:none}" +
-    ".caja:has(#cx:not(.oculto))::after{content:'Aquí aparecerán tus pagos.';display:block;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25);color:#e6e6e6}" +
-    "@media(max-width:960px){.aviso{position:fixed;left:12px;right:12px;top:12px;bottom:auto;background:rgba(11,11,11,.88);z-index:20}}" +
-    "@media(prefers-reduced-transparency:reduce){.caja,.aviso{background:#0b0b0b}}";
-
-  function mostrar(conectado) {
-    $("bienvenida").hidden = conectado;
-    $("registro").hidden = !conectado && !window.hayRegistro();
-    $("salida").hidden = !conectado && !window.hayRegistro();
-  }
-  function mensaje(titulo, detalle, cancelable) {
-    mostrar(false);
-    $("paso-token").hidden = true; $("paso-estado").hidden = false;
-    if ($("titulo").textContent !== titulo) { $("titulo").textContent = titulo; $("detalle").textContent = detalle; }
-    $("cancelar").hidden = !cancelable;
-  }
-  function error(t) { $("error").textContent = t || ""; $("error").hidden = !t; }
-  function en(id) { return raiz.getElementById(id); }
-  function oculto(id) { return en(id).classList.contains("oculto"); }
-  function pintar() {              // el estado se lee del propio widget
-    if (oculto("cx")) return mostrar(true);
-    if (oculto("tok")) return mensaje("Conectando…", "Esperando a tu celular Servidor. Ábrelo y revisa que tenga internet.", true);
-    var ocupado = en("conectarBtn").disabled, err = en("cxErr").textContent;
-    mostrar(false);
-    $("paso-token").hidden = false; $("paso-estado").hidden = true;
-    $("conectar").disabled = ocupado; $("conectar").textContent = ocupado ? "Conectando…" : "Conectar";
-    if (err && !ocupado) error(err);
-  }
-  function borrar(conPagos) {
-    var k = [];
-    for (var i = 0; i < localStorage.length; i++) k.push(localStorage.key(i));
-    k.forEach(function (x) { if (conPagos ? /^(avisame|registro):/.test(x) : x === "avisame:pc-pend") localStorage.removeItem(x); });
-    location.reload();
-  }
-
-  $("paso-token").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    if (!raiz) return;
-    var t = $("token").value.trim();
-    error("");
-    if (!t) { error("Pega el token que te enviaron."); $("token").focus(); return; }
-    en("tok").value = t; en("conectarBtn").click(); pintar();
+  $("buscar").addEventListener("input", function () { vista.texto = this.value; pintar(); });
+  $("actualizar").addEventListener("click", function () {
+    var b = this; b.disabled = true; b.textContent = "Actualizando…";
+    refrescar().then(function () { b.disabled = false; b.textContent = "Actualizar"; });
   });
-  $("token").addEventListener("input", function () { if (raiz) en("cxErr").textContent = ""; error(""); });
-  $("cancelar").addEventListener("click", function () { borrar(false); });
-  $("salir").addEventListener("click", function () { $("confirmar").hidden = false; this.hidden = true; $("quedarse").focus(); });
-  $("quedarse").addEventListener("click", function () { $("confirmar").hidden = true; $("salir").hidden = false; $("salir").focus(); });
-  $("borrar").addEventListener("click", function () { borrar(true); });
 
-  function preparar() {
-    var host = $("avisame-web");
-    raiz = host && host.shadowRoot;
-    if (!raiz || !["cx", "tok", "conectarBtn", "cxErr"].every(en)) {   // Avisame cambió su widget: se usa tal cual
-      raiz = null;
-      mensaje("Usa el recuadro de Avisame", "Si te pide un token, pégalo en el recuadro negro de esta pantalla.", false);
-      $("registro").hidden = false;
-      return;
-    }
-    var s = document.createElement("style"); s.textContent = VIDRIO; raiz.appendChild(s);
-    $("pantalla").appendChild(host);
-    new MutationObserver(pintar).observe(raiz, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled"] });
-    pintar();
+  // ---------- arranque ----------
+  if (location.protocol !== "https:") {
+    estado("Ábrela desde internet", "Avisame no acepta la llave del panel desde un archivo de la PC. Publica esta página y ábrela con su dirección https://");
+    return;
   }
-  (function iniciar() {
-    try { localStorage.setItem("registro:prueba", "1"); localStorage.removeItem("registro:prueba"); }
-    catch (e) { return mensaje("Este navegador bloquea la página", "Permite los datos de sitios o ábrela en una ventana normal, no privada.", false); }
-    if (!window.crypto || !crypto.subtle) return mensaje("Falta una conexión segura", "Abre esta página con una dirección que empiece con https://", false);
-    var s = document.createElement("script");
-    s.src = AVISAME; s.onload = preparar;
-    s.onerror = function () { mensaje("No cargó Avisame", "Revisa tu internet y recarga la página: mientras tanto no llegan pagos.", false); };
-    document.body.appendChild(s);
-  })();
+  var previo = guardado("sessionStorage", ERROR);
+  if (previo) { error(previo); try { sessionStorage.removeItem(ERROR); } catch (e) {} }
+  llave = guardado("sessionStorage", LLAVE) || guardado("localStorage", LLAVE);
+  if (llave) conectar();
 })();
 </script>
 </body>
